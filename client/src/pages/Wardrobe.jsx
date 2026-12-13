@@ -26,6 +26,25 @@ function Wardrobe() {
     setFilters({ ...filters, [e.target.name]: e.target.value })
   }
 
+  // SSP-6: delete an item after confirmation
+  const handleDelete = async (item) => {
+    if (!window.confirm(`Delete "${item.name}" from your wardrobe?`)) return
+    setError('')
+    try {
+      await api.delete(`/wardrobe/${item._id}`)
+      setItems(items.filter((i) => i._id !== item._id))
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not delete the item')
+    }
+  }
+
+  // SSP-7: cost per wear = price / wear count
+  const costPerWear = (item) => {
+    if (!item.price) return 'Price not set'
+    if (!item.wearCount) return 'Not worn yet'
+    return `Rs ${(item.price / item.wearCount).toFixed(2)} per wear`
+  }
+
   const shown = items.filter((item) =>
     (!filters.category || item.category === filters.category) &&
     (!filters.occasion || item.occasion === filters.occasion) &&
@@ -58,6 +77,12 @@ function Wardrobe() {
             <img src={`http://localhost:5000${item.photo}`} alt={item.name} />
             <h4>{item.name}</h4>
             <p>{item.category} | {item.colour} | {item.occasion}</p>
+            <p>Price: {item.price ? `Rs ${item.price}` : '-'} | Worn: {item.wearCount || 0}</p>
+            <p><strong>{costPerWear(item)}</strong></p>
+            <div className="actions">
+              <Link to={`/wardrobe/${item._id}/edit`} className="btn-link">Edit</Link>
+              <button type="button" className="danger" onClick={() => handleDelete(item)}>Delete</button>
+            </div>
           </div>
         ))}
       </div>

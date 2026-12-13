@@ -10,7 +10,7 @@ function AddItem() {
   const token = localStorage.getItem('token')
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState('')
-  const [form, setForm] = useState({ name: '', category: '', colour: '', occasion: '' })
+  const [form, setForm] = useState({ name: '', category: '', colour: '', occasion: '', price: '' })
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -48,6 +48,7 @@ function AddItem() {
     if (!form.category) return setError('Choose a category')
     if (!form.colour.trim()) return setError('Colour is required')
     if (!form.occasion) return setError('Choose an occasion')
+    if (form.price === '' || Number(form.price) <= 0) return setError('Price must be more than 0')
 
     const data = new FormData()
     data.append('photo', file)
@@ -55,6 +56,7 @@ function AddItem() {
     data.append('category', form.category)
     data.append('colour', form.colour)
     data.append('occasion', form.occasion)
+    data.append('price', form.price)
 
     try {
       await api.post('/wardrobe', data)
@@ -83,6 +85,7 @@ function AddItem() {
           <option value="">Select occasion</option>
           {OCCASIONS.map((o) => <option key={o} value={o}>{o}</option>)}
         </select>
+        <input name="price" type="number" min="1" placeholder="Price (Rs)" value={form.price} onChange={handleChange} />
         {error && <p className="error">{error}</p>}
         {success && <p className="success">{success}</p>}
         <button type="submit">Add item</button>
