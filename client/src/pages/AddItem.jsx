@@ -13,11 +13,35 @@ function AddItem() {
   const [form, setForm] = useState({ name: '', category: '', colour: '', occasion: '', price: '' })
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [aiNote, setAiNote] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
 
   if (!token) return <Navigate to="/login" />
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
+  }
+
+  // SSP-11: ask the server for AI suggestions after a photo is chosen.
+  // If the AI fails, the form stays as it is and can be filled by hand.
+  const suggestTags = async (photo) => {
+    setAiNote('')
+    setAiLoading(true)
+    try {
+      const data = new FormData()
+      data.append('photo', photo)
+      const res = await api.post('/ai/tag', data)
+      setForm((current) => ({
+        ...current,
+        category: res.data.category || current.category,
+        colour: res.data.colour || current.colour,
+      }))
+      setAiNote('AI suggested the type and colour. You can change them.')
+    } catch (err) {
+      setAiNote(err.response?.data?.message || 'AI tagging is not available. Please fill the details by hand.')
+    } finally {
+      setAiLoading(false)
+    }
   }
 
   const handleFile = (e) => {
@@ -36,6 +60,7 @@ function AddItem() {
     }
     setFile(picked)
     setPreview(URL.createObjectURL(picked))
+    suggestTags(picked)
   }
 
   const handleSubmit = async (e) => {
@@ -61,9 +86,10 @@ function AddItem() {
     try {
       await api.post('/wardrobe', data)
       setSuccess('Item added to your wardrobe')
-      setForm({ name: '', category: '', colour: '', occasion: '' })
+      setForm({ name: '', category: '', colour: '', occasion: '', price: '' })
       setFile(null)
       setPreview('')
+      setAiNote('')
     } catch (err) {
       setError(err.response?.data?.message || 'Could not reach the server')
     }
@@ -75,6 +101,8 @@ function AddItem() {
       <form onSubmit={handleSubmit}>
         <input type="file" accept="image/png, image/jpeg" onChange={handleFile} />
         {preview && <img src={preview} alt="Preview" className="preview" />}
+        {aiLoading && <p className="label">AI is looking at your photo...</p>}
+        {aiNote && !aiLoading && <p className="success">{aiNote}</p>}
         <input name="name" placeholder="Item name (e.g. Blue kurta)" value={form.name} onChange={handleChange} />
         <select name="category" value={form.category} onChange={handleChange}>
           <option value="">Select category</option>
