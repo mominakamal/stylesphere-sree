@@ -9,6 +9,7 @@ const profileRoutes = require('./routes/profile')
 const wardrobeRoutes = require('./routes/wardrobe')
 const weatherRoutes = require('./routes/weather')
 const outfitRoutes = require('./routes/outfit')
+const aiRoutes = require('./routes/ai')
 
 const app = express()
 
@@ -21,6 +22,7 @@ app.use('/api/profile', profileRoutes)
 app.use('/api/wardrobe', wardrobeRoutes)
 app.use('/api/weather', weatherRoutes)
 app.use('/api/outfit', outfitRoutes)
+app.use('/api/ai', aiRoutes)
 
 // Every error leaves the server as { message } because the client reads err.response.data.message
 app.use((err, req, res, next) => {
