@@ -18,6 +18,11 @@ const itemSchema = new mongoose.Schema(
     photo: { type: String, required: true }, // path such as /uploads/abc.jpg
     price: { type: Number, default: 0, min: 0 },
     wearCount: { type: Number, default: 0, min: 0 },
+    // SSP-12: main colour found in the photo; old items do not have it
+    dominantColour: {
+      name: { type: String },
+      hex: { type: String },
+    },
   },
   { timestamps: true }
 )
