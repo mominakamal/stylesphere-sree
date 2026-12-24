@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import api from '../api/api'
+import { colourOf, matchingItems, swatchOf } from '../utils/colourMatch'
 
 const CATEGORIES = ['Top', 'Bottom', 'Dress', 'Outerwear', 'Footwear', 'Accessory']
 const OCCASIONS = ['Casual', 'Formal', 'Party', 'Work', 'Traditional']
@@ -48,7 +49,7 @@ function Wardrobe() {
   const shown = items.filter((item) =>
     (!filters.category || item.category === filters.category) &&
     (!filters.occasion || item.occasion === filters.occasion) &&
-    (!filters.colour.trim() || item.colour.toLowerCase().includes(filters.colour.trim().toLowerCase()))
+    (!filters.colour.trim() || colourOf(item).includes(filters.colour.trim().toLowerCase()) || item.colour.toLowerCase().includes(filters.colour.trim().toLowerCase()))
   )
 
   return (
@@ -76,7 +77,19 @@ function Wardrobe() {
           <div className="item" key={item._id}>
             <img src={`http://localhost:5000${item.photo}`} alt={item.name} />
             <h4>{item.name}</h4>
-            <p>{item.category} | {item.colour} | {item.occasion}</p>
+            <p>{item.category} | {item.occasion}</p>
+            <p>
+              {swatchOf(item) && (
+                <span
+                  title={swatchOf(item)}
+                  style={{ display: 'inline-block', width: 12, height: 12, borderRadius: '50%', background: swatchOf(item), border: '1px solid #ccc', marginRight: 6, verticalAlign: 'middle' }}
+                />
+              )}
+              {item.colour}
+            </p>
+            {matchingItems(item, items).length > 0 && (
+              <p>Goes well with: {matchingItems(item, items).map((m) => m.name).join(', ')}</p>
+            )}
             <p>Price: {item.price ? `Rs ${item.price}` : '-'} | Worn: {item.wearCount || 0}</p>
             <p><strong>{costPerWear(item)}</strong></p>
             <div className="actions">
