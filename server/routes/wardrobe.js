@@ -4,6 +4,7 @@ const path = require('path')
 const auth = require('../middleware/auth')
 const upload = require('../middleware/upload')
 const Item = require('../models/Item')
+const { extractColour } = require('../utils/colourExtractor')
 
 const router = express.Router()
 router.use(auth)
@@ -47,6 +48,8 @@ router.post('/', upload.single('photo'), async (req, res, next) => {
     }
 
     const { name, category, colour, occasion, price } = req.body
+    // SSP-12: null when extraction fails, the item is still saved with the typed colour
+    const dominantColour = await extractColour(req.file.path)
     const item = await Item.create({
       user: req.userId,
       name,
@@ -55,6 +58,7 @@ router.post('/', upload.single('photo'), async (req, res, next) => {
       occasion,
       price: price ? Number(price) : 0,
       photo: `/uploads/${req.file.filename}`,
+      ...(dominantColour ? { dominantColour } : {}),
     })
     res.status(201).json(item)
   } catch (err) {
